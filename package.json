@@ -1,0 +1,12 @@
+{
+  "name": "ocean-pollution-starter",
+  "version": "1.0.0",
+  "description": "Water Watch NZ - Beach and river pollution reporting tool",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2"
+  }
+}

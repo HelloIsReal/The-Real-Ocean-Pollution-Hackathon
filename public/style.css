@@ -1,0 +1,309 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: #f0f8ff;
+  color: #1a2b3c;
+  min-height: 100vh;
+}
+
+header {
+  background: #0077b6;
+  color: white;
+  padding: 1.5rem 2rem;
+}
+
+header h1 {
+  font-size: 2rem;
+  margin-bottom: 0.25rem;
+}
+
+header p {
+  opacity: 0.85;
+  font-size: 1rem;
+}
+
+main {
+  max-width: 800px;
+  margin: 2rem auto;
+  padding: 0 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+section {
+  background: white;
+  border-radius: 8px;
+  padding: 1.5rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+section h2 {
+  font-size: 1.25rem;
+  margin-bottom: 1rem;
+  color: #0077b6;
+  border-bottom: 2px solid #e0f0ff;
+  padding-bottom: 0.5rem;
+}
+
+.placeholder {
+  color: #888;
+  font-style: italic;
+  padding: 1rem;
+  background: #f9f9f9;
+  border-radius: 4px;
+  border: 1px dashed #ccc;
+  text-align: center;
+}
+
+/* Form styles */
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.form-error {
+  color: #721c24;
+  background: #f8d7da;
+  border: 1px solid #f5c6cb;
+  border-radius: 4px;
+  padding: 0.5rem 0.8rem;
+  font-size: 0.9rem;
+}
+
+label {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+input, select, textarea {
+  width: 100%;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 1rem;
+  font-family: inherit;
+}
+
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: #0077b6;
+  box-shadow: 0 0 0 2px rgba(0, 119, 182, 0.15);
+}
+
+button {
+  background: #0077b6;
+  color: white;
+  border: none;
+  padding: 0.7rem 1.5rem;
+  border-radius: 4px;
+  font-size: 1rem;
+  cursor: pointer;
+  align-self: flex-start;
+}
+
+button:hover {
+  background: #005f92;
+}
+
+/* ── Dashboard ────────────────────────────────────────────────────────────── */
+
+.stats-row {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.stat-card {
+  flex: 1;
+  min-width: 130px;
+  background: #e8f4fd;
+  border: 1px solid #b8d8f0;
+  border-radius: 8px;
+  padding: 1rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  text-align: center;
+}
+
+.stat-card__value {
+  font-size: 2rem;
+  font-weight: 700;
+  color: #0077b6;
+  line-height: 1;
+}
+
+.stat-card__label {
+  font-size: 0.82rem;
+  color: #555;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* Bar chart */
+.chart-section {
+  margin-top: 0.5rem;
+}
+
+.chart-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #444;
+  margin-bottom: 0.75rem;
+}
+
+.bar-chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.6rem;
+  height: 140px;
+  padding-bottom: 2rem; /* room for labels */
+  border-bottom: 2px solid #cde;
+  overflow-x: auto;
+}
+
+.bar-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  flex: 1;
+  min-width: 48px;
+  height: 100%;
+  position: relative;
+}
+
+.bar {
+  width: 100%;
+  max-width: 48px;
+  background: #0077b6;
+  border-radius: 4px 4px 0 0;
+  min-height: 4px;
+  transition: background 0.15s;
+}
+
+.bar:hover {
+  background: #005f92;
+}
+
+.bar-count {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #0077b6;
+  margin-bottom: 0.2rem;
+}
+
+.bar-label {
+  position: absolute;
+  bottom: -1.75rem;
+  font-size: 0.72rem;
+  color: #555;
+  white-space: nowrap;
+  text-align: center;
+}
+
+/* ── Filter bar ───────────────────────────────────────────────────────────── */
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.filter-btn {
+  background: #e8f4fd;
+  color: #0077b6;
+  border: 1px solid #b8d8f0;
+  padding: 0.35rem 1rem;
+  border-radius: 20px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  align-self: auto;
+  transition: background 0.15s, color 0.15s;
+}
+
+.filter-btn:hover {
+  background: #cce8f8;
+}
+
+.filter-btn--active {
+  background: #0077b6;
+  color: white;
+  border-color: #0077b6;
+}
+
+.filter-btn--active:hover {
+  background: #005f92;
+}
+
+/* Report card styles */
+.report-card {
+  padding: 1rem 1.25rem;
+  border: 1px solid #b8d8f0;
+  border-left: 4px solid #0077b6;
+  border-radius: 6px;
+  margin-bottom: 0.75rem;
+  background: #f7fbff;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.report-card__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.report-card__badges {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.report-card__location {
+  font-weight: 700;
+  font-size: 1rem;
+  color: #1a2b3c;
+}
+
+.report-card__type {
+  display: inline-block;
+  padding: 0.2rem 0.65rem;
+  border-radius: 12px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  background: #dbeeff;
+  color: #005f92;
+}
+
+.report-card__description {
+  font-size: 0.95rem;
+  color: #333;
+  line-height: 1.5;
+}
+
+.report-card__date {
+  font-size: 0.82rem;
+  color: #666;
+}

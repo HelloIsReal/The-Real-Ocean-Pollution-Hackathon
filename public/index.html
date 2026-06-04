@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Water Watch NZ</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <h1>🌊 Water Watch NZ</h1>
+    <p>Report pollution at beaches and rivers across Aotearoa</p>
+  </header>
+
+  <main>
+    <!-- Stats dashboard -->
+    <section id="dashboard-section" aria-label="Statistics dashboard">
+      <h2>Dashboard</h2>
+      <div class="stats-row">
+        <div class="stat-card">
+          <span class="stat-card__value" id="stat-total">—</span>
+          <span class="stat-card__label">Total Reports</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-card__value" id="stat-common-type">—</span>
+          <span class="stat-card__label">Most Common Type</span>
+        </div>
+      </div>
+
+      <div class="chart-section">
+        <h3 class="chart-title">Reports per Month</h3>
+        <div class="bar-chart" id="bar-chart" aria-label="Bar chart of reports per month">
+          <p class="placeholder" id="chart-placeholder">No data yet</p>
+        </div>
+      </div>
+    </section>
+    <!-- Pollution report form -->
+    <section id="report-form-section">
+      <h2>Report Pollution</h2>
+      <form id="report-form" novalidate>
+        <div class="form-group">
+          <label for="location">Location name</label>
+          <input type="text" id="location" name="location" placeholder="e.g. Takapuna Beach" required />
+        </div>
+
+        <div class="form-group">
+          <label for="type">Pollution type</label>
+          <select id="type" name="type" required>
+            <option value="" disabled selected>Select a type…</option>
+            <option value="Plastic">Plastic</option>
+            <option value="Sewage">Sewage</option>
+            <option value="Chemical">Chemical</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="description">Description</label>
+          <textarea id="description" name="description" rows="4" placeholder="Describe what you observed…" required></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="severity">Severity</label>
+          <select id="severity" name="severity" required>
+            <option value="" disabled selected>Select severity…</option>
+            <option value="Low">Low</option>
+            <option value="Medium">Medium</option>
+            <option value="High">High</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="date">Date</label>
+          <input type="date" id="date" name="date" required />
+        </div>
+
+        <button type="submit">Submit Report</button>
+        <p id="form-error" class="form-error" hidden></p>
+      </form>
+    </section>
+
+    <!-- Reports list with filter buttons -->
+    <section id="reports-section">
+      <h2>Recent Reports</h2>
+
+      <div class="filter-bar" role="group" aria-label="Filter reports by type">
+        <button class="filter-btn filter-btn--active" data-filter="All">All</button>
+        <button class="filter-btn" data-filter="Plastic">Plastic</button>
+        <button class="filter-btn" data-filter="Sewage">Sewage</button>
+        <button class="filter-btn" data-filter="Chemical">Chemical</button>
+        <button class="filter-btn" data-filter="Other">Other</button>
+      </div>
+
+      <div id="reports-list">
+        <p class="placeholder">Reports will appear here — see requirements.md TODO #2</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

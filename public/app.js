@@ -141,10 +141,116 @@ document.querySelectorAll('.filter-btn').forEach(btn => {
   });
 });
 
-// ── Report form submission ────────────────────────────────────────────────────
+// ── Date restriction: current year only ──────────────────────────────────────
+
+const dateInput = document.getElementById('date');
+const currentYear = new Date().getFullYear();
+dateInput.min = `${currentYear}-01-01`;
+dateInput.max = `${currentYear}-12-31`;
+
+// ── Location autocomplete (Nominatim, NZ only) ────────────────────────────────
+
+const locationInput = document.getElementById('location');
+const suggestionsList = document.getElementById('location-suggestions');
+
+// Track whether the user picked a suggestion (vs free-typed)
+let locationConfirmed = false;
+let debounceTimer = null;
+
+locationInput.addEventListener('input', () => {
+  locationConfirmed = false;
+  updateSubmitButton();
+
+  const query = locationInput.value.trim();
+  clearTimeout(debounceTimer);
+
+  if (query.length < 3) {
+    hideSuggestions();
+    return;
+  }
+
+  // Wait 300ms after the user stops typing before hitting the API
+  debounceTimer = setTimeout(() => fetchSuggestions(query), 300);
+});
+
+async function fetchSuggestions(query) {
+  try {
+    const url = `https://nominatim.openstreetmap.org/search?format=json&countrycodes=nz&limit=6&q=${encodeURIComponent(query)}`;
+    const res = await fetch(url, {
+      headers: { 'Accept-Language': 'en', 'User-Agent': 'WaterWatchNZ/1.0' }
+    });
+    const results = await res.json();
+    showSuggestions(results);
+  } catch {
+    hideSuggestions();
+  }
+}
+
+function showSuggestions(results) {
+  suggestionsList.innerHTML = '';
+
+  if (results.length === 0) {
+    hideSuggestions();
+    return;
+  }
+
+  results.forEach(place => {
+    const li = document.createElement('li');
+    li.className = 'suggestion-item';
+    // Use the short display_name up to the first comma as the label
+    li.textContent = place.display_name;
+    li.addEventListener('mousedown', (e) => {
+      // mousedown fires before blur, so we can set the value before the list hides
+      e.preventDefault();
+      locationInput.value = place.display_name;
+      locationConfirmed = true;
+      hideSuggestions();
+      updateSubmitButton();
+    });
+    suggestionsList.appendChild(li);
+  });
+
+  suggestionsList.hidden = false;
+}
+
+function hideSuggestions() {
+  suggestionsList.hidden = true;
+  suggestionsList.innerHTML = '';
+}
+
+// Hide suggestions when the user clicks away
+locationInput.addEventListener('blur', hideSuggestions);
+
+// ── Submit button: greyed out until all fields filled ─────────────────────────
 
 const form = document.getElementById('report-form');
+const submitBtn = form.querySelector('button[type="submit"]');
 const formError = document.getElementById('form-error');
+
+// Fields that must have a value before submit is enabled
+const requiredFields = [
+  document.getElementById('location'),
+  document.getElementById('type'),
+  document.getElementById('description'),
+  document.getElementById('severity'),
+  document.getElementById('date'),
+];
+
+function updateSubmitButton() {
+  const allFilled = requiredFields.every(f => f.value.trim() !== '');
+  submitBtn.disabled = !allFilled;
+}
+
+// Listen for changes on all required fields
+requiredFields.forEach(field => {
+  field.addEventListener('input', updateSubmitButton);
+  field.addEventListener('change', updateSubmitButton);
+});
+
+// Initialise as disabled
+updateSubmitButton();
+
+// ── Report form submission ────────────────────────────────────────────────────
 
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -173,6 +279,8 @@ form.addEventListener('submit', async (e) => {
     }
 
     form.reset();
+    locationConfirmed = false;
+    updateSubmitButton();
     await loadReports(); // refresh the list so the new report appears
   } catch (err) {
     formError.textContent = `Failed to submit report: ${err.message}`;

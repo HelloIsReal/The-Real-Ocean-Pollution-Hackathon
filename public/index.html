@@ -40,7 +40,10 @@
       <form id="report-form" novalidate>
         <div class="form-group">
           <label for="location">Location name</label>
-          <input type="text" id="location" name="location" placeholder="e.g. Takapuna Beach" required />
+          <div class="autocomplete-wrapper">
+            <input type="text" id="location" name="location" placeholder="e.g. Takapuna Beach" autocomplete="off" required />
+            <ul id="location-suggestions" class="suggestions-list" hidden></ul>
+          </div>
         </div>
 
         <div class="form-group">

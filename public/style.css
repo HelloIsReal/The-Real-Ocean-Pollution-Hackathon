@@ -363,3 +363,186 @@ button:disabled {
 button:disabled:hover {
   background: #b0c8d8;
 }
+
+/* ── Optional reporter fieldset ───────────────────────────────────────────── */
+
+.form-fieldset {
+  border: 1px solid #b8d8f0;
+  border-radius: 6px;
+  padding: 1rem 1.25rem 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.form-fieldset legend {
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: #0077b6;
+  padding: 0 0.25rem;
+}
+
+.optional-label {
+  font-weight: 400;
+  font-size: 0.82rem;
+  color: #777;
+}
+
+/* ── Reporter line on report card ─────────────────────────────────────────── */
+
+.report-card__reporter {
+  font-size: 0.82rem;
+  color: #555;
+}
+
+.report-card__reporter a {
+  color: #0077b6;
+  text-decoration: none;
+}
+
+.report-card__reporter a:hover {
+  text-decoration: underline;
+}
+
+/* ── Verify section ───────────────────────────────────────────────────────── */
+
+.report-card__verify {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0;
+  border-top: 1px solid #e0f0ff;
+}
+
+.verify-label {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  color: #1a7a40;
+}
+
+.verify-label input[type="checkbox"] {
+  width: 1.1rem;
+  height: 1.1rem;
+  cursor: pointer;
+  accent-color: #1a7a40;
+}
+
+.verify-count {
+  font-size: 0.82rem;
+  color: #555;
+}
+
+/* ── Comments section ─────────────────────────────────────────────────────── */
+
+.report-card__comments {
+  border-top: 1px solid #e0f0ff;
+  padding-top: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.comments-heading {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #444;
+}
+
+.comments-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.comment-item {
+  font-size: 0.88rem;
+  color: #333;
+  background: #f0f8ff;
+  border-radius: 4px;
+  padding: 0.4rem 0.7rem;
+}
+
+.comment-item--empty {
+  color: #999;
+  font-style: italic;
+  background: none;
+  padding-left: 0;
+}
+
+.comment-form {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+.comment-input {
+  flex: 1;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 0.9rem;
+  font-family: inherit;
+}
+
+.comment-input:focus {
+  outline: none;
+  border-color: #0077b6;
+  box-shadow: 0 0 0 2px rgba(0, 119, 182, 0.15);
+}
+
+.comment-submit {
+  padding: 0.45rem 1rem;
+  font-size: 0.9rem;
+  align-self: auto;
+}
+
+/* ── Map section ──────────────────────────────────────────────────────────── */
+
+.map-section {
+  margin-top: 1.5rem;
+}
+
+#report-map {
+  width: 100%;
+  height: 420px;
+  border-radius: 6px;
+  border: 1px solid #b8d8f0;
+  background: #e8f4fd;
+}
+
+/* Popup content inside Leaflet */
+.map-popup {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  min-width: 180px;
+}
+
+.map-popup strong {
+  font-size: 0.95rem;
+  display: block;
+  margin-bottom: 0.2rem;
+}
+
+.map-popup p {
+  margin: 0.3rem 0;
+  color: #333;
+}
+
+.map-popup small {
+  color: #666;
+}
+
+.map-popup__type {
+  background: #dbeeff;
+  color: #005f92;
+  border-radius: 10px;
+  padding: 0.1rem 0.5rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+}

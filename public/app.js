@@ -5,6 +5,11 @@
 let allReports = [];       // full list fetched from the server
 let activeFilter = 'All';  // currently selected filter type
 
+// ── Map state ─────────────────────────────────────────────────────────────────
+
+let map = null;           // Leaflet map instance (created once)
+let mapMarkers = [];      // track all markers so we can clear them on re-render
+
 // ── Data loading ──────────────────────────────────────────────────────────────
 
 async function loadReports() {
@@ -54,6 +59,7 @@ function renderDashboard(reports) {
 
   if (months.length === 0) {
     chart.innerHTML = '<p class="placeholder" id="chart-placeholder">No dated reports yet</p>';
+    renderMap(reports);
     return;
   }
 
@@ -74,6 +80,78 @@ function renderDashboard(reports) {
         <span class="bar-label">${label}</span>
       </div>`;
   }).join('');
+
+  renderMap(reports);
+}
+
+// ── Map ───────────────────────────────────────────────────────────────────────
+
+// Colour each marker by severity
+const SEVERITY_COLOURS = {
+  Low:    '#2ecc71',  // green
+  Medium: '#f39c12',  // amber
+  High:   '#e74c3c',  // red
+};
+
+function makeDotIcon(colour) {
+  // A small coloured circle using a data URI SVG — no external images needed
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20">
+    <circle cx="10" cy="10" r="8" fill="${colour}" stroke="white" stroke-width="2"/>
+  </svg>`;
+  return L.divIcon({
+    className: '',
+    html: `<div style="width:20px;height:20px">${svg}</div>`,
+    iconSize: [20, 20],
+    iconAnchor: [10, 10],
+    popupAnchor: [0, -12],
+  });
+}
+
+function renderMap(reports) {
+  // Initialise the map once, centred on New Zealand
+  if (!map) {
+    map = L.map('report-map', {
+      center: [-41.0, 174.0], // geographic centre of NZ
+      zoom: 5,
+    });
+
+    // OpenStreetMap tiles — free, no API key
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+      maxZoom: 19,
+    }).addTo(map);
+  }
+
+  // Remove old markers
+  mapMarkers.forEach(m => m.remove());
+  mapMarkers = [];
+
+  // Add a marker for every report that has coordinates
+  reports.forEach(r => {
+    if (!r.lat || !r.lon) return;
+
+    const colour = SEVERITY_COLOURS[r.severity] || '#0077b6';
+    const icon = makeDotIcon(colour);
+
+    const dateText = r.date
+      ? new Date(r.date).toLocaleDateString('en-NZ', { day: 'numeric', month: 'long', year: 'numeric' })
+      : 'Date unknown';
+
+    const popupHtml = `
+      <div class="map-popup">
+        <strong>📍 ${escapeHtml(r.location)}</strong><br/>
+        <span class="map-popup__type">${escapeHtml(r.type)}</span>
+        · <span style="color:${colour};font-weight:700">${escapeHtml(r.severity || 'Unknown')}</span><br/>
+        <p>${escapeHtml(r.description)}</p>
+        <small>🗓 ${dateText}</small>
+      </div>`;
+
+    const marker = L.marker([r.lat, r.lon], { icon })
+      .bindPopup(popupHtml)
+      .addTo(map);
+
+    mapMarkers.push(marker);
+  });
 }
 
 // ── Rendering ─────────────────────────────────────────────────────────────────
@@ -103,8 +181,29 @@ function renderReports(reports) {
 
     const severityLabel = r.severity ? escapeHtml(r.severity) : 'Unknown';
 
+    // Reporter info — only show if at least one field was provided
+    const hasReporter = r.reporterName || r.reporterEmail || r.reporterPhone;
+    const reporterHtml = hasReporter ? `
+      <p class="report-card__reporter">
+        Reported by: ${r.reporterName ? escapeHtml(r.reporterName) : 'Anonymous'}
+        ${r.reporterEmail ? `· <a href="mailto:${escapeHtml(r.reporterEmail)}">${escapeHtml(r.reporterEmail)}</a>` : ''}
+        ${r.reporterPhone ? `· ${escapeHtml(r.reporterPhone)}` : ''}
+      </p>` : '';
+
+    // Verifications
+    const verifyCount = r.verifyCount || 0;
+
+    // Comments
+    const comments = r.comments || [];
+    const commentsHtml = comments.length > 0
+      ? comments.map(c => `
+          <li class="comment-item">
+            <span class="comment-text">${escapeHtml(c.text)}</span>
+          </li>`).join('')
+      : '<li class="comment-item comment-item--empty">No comments yet.</li>';
+
     return `
-      <article class="report-card">
+      <article class="report-card" data-id="${r.id}">
         <div class="report-card__header">
           <span class="report-card__location">📍 ${escapeHtml(r.location)}</span>
           <div class="report-card__badges">
@@ -114,8 +213,75 @@ function renderReports(reports) {
         </div>
         <p class="report-card__description">${escapeHtml(r.description)}</p>
         <p class="report-card__date">🗓 ${dateText}</p>
+        ${reporterHtml}
+
+        <div class="report-card__verify">
+          <label class="verify-label">
+            <input type="checkbox" class="verify-checkbox" data-id="${r.id}" />
+            ✅ I've seen this too
+          </label>
+          <span class="verify-count">${verifyCount} ${verifyCount === 1 ? 'person has' : 'people have'} verified this</span>
+        </div>
+
+        <div class="report-card__comments">
+          <h4 class="comments-heading">Comments</h4>
+          <ul class="comments-list">${commentsHtml}</ul>
+          <div class="comment-form">
+            <input type="text" class="comment-input" data-id="${r.id}" placeholder="Add a comment…" maxlength="300" />
+            <button type="button" class="comment-submit" data-id="${r.id}">Post</button>
+          </div>
+        </div>
       </article>`;
   }).join('');
+
+  // Attach verify checkbox listeners
+  list.querySelectorAll('.verify-checkbox').forEach(checkbox => {
+    checkbox.addEventListener('change', async () => {
+      const id = checkbox.dataset.id;
+      const delta = checkbox.checked ? 1 : -1;
+      try {
+        await fetch(`/api/reports/${id}/verify`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ delta }),
+        });
+        await loadReports();
+      } catch {
+        checkbox.checked = !checkbox.checked; // revert on failure
+      }
+    });
+  });
+
+  // Attach comment submit listeners
+  list.querySelectorAll('.comment-submit').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const id = btn.dataset.id;
+      const input = list.querySelector(`.comment-input[data-id="${id}"]`);
+      const text = input.value.trim();
+      if (!text) return;
+
+      try {
+        await fetch(`/api/reports/${id}/comments`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text }),
+        });
+        input.value = '';
+        await loadReports();
+      } catch {
+        // silently ignore network errors on comments
+      }
+    });
+  });
+
+  // Also allow pressing Enter to submit a comment
+  list.querySelectorAll('.comment-input').forEach(input => {
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        list.querySelector(`.comment-submit[data-id="${input.dataset.id}"]`).click();
+      }
+    });
+  });
 }
 
 /** Prevent XSS by escaping user-supplied strings before inserting into HTML */
@@ -155,10 +321,14 @@ const suggestionsList = document.getElementById('location-suggestions');
 
 // Track whether the user picked a suggestion (vs free-typed)
 let locationConfirmed = false;
+let selectedLat = null;
+let selectedLon = null;
 let debounceTimer = null;
 
 locationInput.addEventListener('input', () => {
   locationConfirmed = false;
+  selectedLat = null;
+  selectedLon = null;
   updateSubmitButton();
 
   const query = locationInput.value.trim();
@@ -203,6 +373,8 @@ function showSuggestions(results) {
       // mousedown fires before blur, so we can set the value before the list hides
       e.preventDefault();
       locationInput.value = place.display_name;
+      selectedLat = parseFloat(place.lat);
+      selectedLon = parseFloat(place.lon);
       locationConfirmed = true;
       hideSuggestions();
       updateSubmitButton();
@@ -234,6 +406,9 @@ const requiredFields = [
   document.getElementById('description'),
   document.getElementById('severity'),
   document.getElementById('date'),
+  document.getElementById('reporter-name'),
+  document.getElementById('reporter-email'),
+  document.getElementById('reporter-phone'),
 ];
 
 function updateSubmitButton() {
@@ -260,11 +435,16 @@ form.addEventListener('submit', async (e) => {
   formError.textContent = '';
 
   const data = {
-    location:    form.location.value.trim(),
-    type:        form.type.value,
-    description: form.description.value.trim(),
-    date:        form.date.value,
-    severity:    form.severity.value,
+    location:      form.location.value.trim(),
+    type:          form.type.value,
+    description:   form.description.value.trim(),
+    date:          form.date.value,
+    severity:      form.severity.value,
+    reporterName:  form.reporterName.value.trim(),
+    reporterEmail: form.reporterEmail.value.trim(),
+    reporterPhone: form.reporterPhone.value.trim(),
+    lat:           selectedLat,
+    lon:           selectedLon,
   };
 
   try {
@@ -280,6 +460,8 @@ form.addEventListener('submit', async (e) => {
 
     form.reset();
     locationConfirmed = false;
+    selectedLat = null;
+    selectedLon = null;
     updateSubmitButton();
     await loadReports(); // refresh the list so the new report appears
   } catch (err) {

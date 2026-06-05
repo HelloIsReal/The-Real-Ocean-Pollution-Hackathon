@@ -8,15 +8,23 @@
   <link rel="stylesheet" href="leaflet.css" />
 </head>
 <body>
+  <!-- Bubble background layer -->
+  <div id="bubble-canvas" aria-hidden="true"></div>
   <header>
-    <h1>🌊 Water Watch NZ</h1>
-    <p>Report pollution at beaches and rivers across Aotearoa</p>
+    <div class="header__inner">
+      <div class="header__brand">
+        <span class="header__logo">POLLUTION<span class="header__logo-accent"> SOLUTIONS</span></span>
+        <span class="header__tagline">Aotearoa New Zealand</span>
+      </div>
+      <p class="header__sub">Report pollution at beaches and rivers across Aotearoa</p>
+    </div>
   </header>
 
   <main>
     <!-- Stats dashboard -->
     <section id="dashboard-section" aria-label="Statistics dashboard">
-      <h2>Dashboard</h2>
+      <p class="section-eyebrow">Water Watch NZ</p>
+      <h2>Ocean Commandment Dashboard</h2>
       <div class="stats-row">
         <div class="stat-card">
           <span class="stat-card__value" id="stat-total">—</span>
@@ -40,8 +48,27 @@
         <div id="report-map" aria-label="Map of pollution reports across New Zealand"></div>
       </div>
     </section>
+    <!-- Reports list with filter buttons -->
+    <section id="reports-section">
+      <p class="section-eyebrow">Community reports</p>
+      <h2>Recent Reports</h2>
+
+      <div class="filter-bar" role="group" aria-label="Filter reports by type">
+        <button class="filter-btn filter-btn--active" data-filter="All">All</button>
+        <button class="filter-btn" data-filter="Plastic">Plastic</button>
+        <button class="filter-btn" data-filter="Sewage">Sewage</button>
+        <button class="filter-btn" data-filter="Chemical">Chemical</button>
+        <button class="filter-btn" data-filter="Other">Other</button>
+      </div>
+
+      <div id="reports-list">
+        <p class="placeholder">Reports will appear here — see requirements.md TODO #2</p>
+      </div>
+    </section>
+
     <!-- Pollution report form -->
     <section id="report-form-section">
+      <p class="section-eyebrow">Submit a report</p>
       <h2>Report Pollution</h2>
       <form id="report-form" novalidate>
         <div class="form-group">
@@ -102,23 +129,6 @@
         <button type="submit">Submit Report</button>
         <p id="form-error" class="form-error" hidden></p>
       </form>
-    </section>
-
-    <!-- Reports list with filter buttons -->
-    <section id="reports-section">
-      <h2>Recent Reports</h2>
-
-      <div class="filter-bar" role="group" aria-label="Filter reports by type">
-        <button class="filter-btn filter-btn--active" data-filter="All">All</button>
-        <button class="filter-btn" data-filter="Plastic">Plastic</button>
-        <button class="filter-btn" data-filter="Sewage">Sewage</button>
-        <button class="filter-btn" data-filter="Chemical">Chemical</button>
-        <button class="filter-btn" data-filter="Other">Other</button>
-      </div>
-
-      <div id="reports-list">
-        <p class="placeholder">Reports will appear here — see requirements.md TODO #2</p>
-      </div>
     </section>
   </main>
 

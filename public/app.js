@@ -1,5 +1,75 @@
 // Water Watch NZ — app.js
 
+// ── Bubble background ─────────────────────────────────────────────────────────
+
+(function initBubbles() {
+  const canvas = document.getElementById('bubble-canvas');
+  if (!canvas) return;
+
+  const BUBBLE_COUNT = 28;
+
+  // Each bubble gets a random size, horizontal position, duration and delay
+  const bubbles = Array.from({ length: BUBBLE_COUNT }, () => {
+    const size   = 8 + Math.random() * 36;          // 8px–44px diameter
+    const left   = Math.random() * 100;              // 0%–100% across the page
+    const dur    = 9 + Math.random() * 16;           // 9s–25s per cycle
+    const delay  = -(Math.random() * dur);           // start mid-cycle so they're already visible
+
+    const el = document.createElement('div');
+    el.className = 'bubble';
+    el.style.cssText = `
+      width: ${size}px;
+      height: ${size}px;
+      left: ${left}%;
+      animation-duration: ${dur}s;
+      animation-delay: ${delay}s;
+    `;
+    canvas.appendChild(el);
+    return { el, size, left, dur };
+  });
+
+  // Add a handful of ripple rings at fixed positions
+  const RIPPLE_COUNT = 5;
+  for (let i = 0; i < RIPPLE_COUNT; i++) {
+    const w     = 120 + i * 80;
+    const h     = 30 + i * 12;
+    const top   = 15 + i * 17;      // % from top of viewport
+    const left  = 5  + i * 18;
+    const dur   = 4  + i * 1.5;
+
+    const ring = document.createElement('div');
+    ring.className = 'water-ripple';
+    ring.style.cssText = `
+      width: ${w}px;
+      height: ${h}px;
+      top: ${top}%;
+      left: ${left}%;
+      animation-duration: ${dur}s;
+      animation-delay: ${-i * 0.8}s;
+    `;
+    canvas.appendChild(ring);
+  }
+
+  // ── Parallax on scroll ────────────────────────────────────────────────────
+  // Bubbles drift at slightly different rates based on their size (bigger =
+  // closer = faster) giving a depth-of-field illusion.
+  let ticking = false;
+
+  window.addEventListener('scroll', () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => {
+      const scrollY = window.scrollY;
+      bubbles.forEach(({ el, size }) => {
+        // Larger bubbles move faster (parallax factor 0.05–0.18)
+        const factor = 0.05 + (size / 44) * 0.13;
+        el.style.transform = `translateY(${-scrollY * factor}px)`;
+      });
+      ticking = false;
+    });
+  });
+})();
+
 // ── State ─────────────────────────────────────────────────────────────────────
 
 let allReports = [];       // full list fetched from the server
@@ -193,6 +263,19 @@ function renderReports(reports) {
     // Verifications
     const verifyCount = r.verifyCount || 0;
 
+    // Resolution
+    const resolveCount = r.resolveCount || 0;
+    const resolved = r.resolved || false;
+    const resolveProgressText = resolved
+      ? 'Confirmed cleaned up by the community ✔'
+      : `${resolveCount} / 5 people have marked this as resolved`;
+    const resolveButtonHtml = resolved
+      ? ''
+      : `<button type="button" class="resolve-btn" data-id="${r.id}">✔ Mark as resolved</button>`;
+
+    // Completed card gets a special class
+    const cardClass = resolved ? 'report-card report-card--resolved' : 'report-card';
+
     // Comments
     const comments = r.comments || [];
     const commentsHtml = comments.length > 0
@@ -203,12 +286,13 @@ function renderReports(reports) {
       : '<li class="comment-item comment-item--empty">No comments yet.</li>';
 
     return `
-      <article class="report-card" data-id="${r.id}">
+      <article class="${cardClass}" data-id="${r.id}">
         <div class="report-card__header">
           <span class="report-card__location">📍 ${escapeHtml(r.location)}</span>
           <div class="report-card__badges">
             <span class="report-card__type">${escapeHtml(r.type)}</span>
             <span class="badge ${severityClass}">${severityLabel}</span>
+            ${resolved ? '<span class="resolved-badge">✅ Resolved</span>' : ''}
           </div>
         </div>
         <p class="report-card__description">${escapeHtml(r.description)}</p>
@@ -223,6 +307,11 @@ function renderReports(reports) {
           <span class="verify-count">${verifyCount} ${verifyCount === 1 ? 'person has' : 'people have'} verified this</span>
         </div>
 
+        <div class="report-card__resolve">
+          <span class="resolve-progress">${resolveProgressText}</span>
+          ${resolveButtonHtml}
+        </div>
+
         <div class="report-card__comments">
           <h4 class="comments-heading">Comments</h4>
           <ul class="comments-list">${commentsHtml}</ul>
@@ -233,6 +322,22 @@ function renderReports(reports) {
         </div>
       </article>`;
   }).join('');
+
+  // Attach resolve button listeners
+  list.querySelectorAll('.resolve-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const id = btn.dataset.id;
+      try {
+        await fetch(`/api/reports/${id}/resolve`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+        });
+        await loadReports();
+      } catch {
+        // silently ignore network errors
+      }
+    });
+  });
 
   // Attach verify checkbox listeners
   list.querySelectorAll('.verify-checkbox').forEach(checkbox => {

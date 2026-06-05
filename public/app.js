@@ -6,14 +6,14 @@
   const canvas = document.getElementById('bubble-canvas');
   if (!canvas) return;
 
-  const BUBBLE_COUNT = 28;
+  const BUBBLE_COUNT = 60;
 
   // Each bubble gets a random size, horizontal position, duration and delay
   const bubbles = Array.from({ length: BUBBLE_COUNT }, () => {
-    const size   = 8 + Math.random() * 36;          // 8px–44px diameter
-    const left   = Math.random() * 100;              // 0%–100% across the page
-    const dur    = 9 + Math.random() * 16;           // 9s–25s per cycle
-    const delay  = -(Math.random() * dur);           // start mid-cycle so they're already visible
+    const size  = 6 + Math.random() * 48;   // 6px–54px diameter
+    const left  = Math.random() * 100;       // 0%–100% across the page
+    const dur   = 8 + Math.random() * 18;   // 8s–26s per cycle
+    const delay = -(Math.random() * dur);    // start mid-cycle so they're already visible
 
     const el = document.createElement('div');
     el.className = 'bubble';
@@ -25,17 +25,20 @@
       animation-delay: ${delay}s;
     `;
     canvas.appendChild(el);
-    return { el, size, left, dur };
+
+    // Store the bubble's own parallax factor — bigger = closer = faster scroll up
+    const factor = 0.12 + (size / 54) * 0.32;  // range: 0.12–0.44
+    return { el, factor };
   });
 
-  // Add a handful of ripple rings at fixed positions
-  const RIPPLE_COUNT = 5;
+  // Add ripple rings at staggered positions
+  const RIPPLE_COUNT = 7;
   for (let i = 0; i < RIPPLE_COUNT; i++) {
-    const w     = 120 + i * 80;
-    const h     = 30 + i * 12;
-    const top   = 15 + i * 17;      // % from top of viewport
-    const left  = 5  + i * 18;
-    const dur   = 4  + i * 1.5;
+    const w    = 100 + i * 70;
+    const h    = 24 + i * 10;
+    const top  = 10 + i * 13;
+    const left = 4  + i * 14;
+    const dur  = 3.5 + i * 1.4;
 
     const ring = document.createElement('div');
     ring.className = 'water-ripple';
@@ -45,26 +48,34 @@
       top: ${top}%;
       left: ${left}%;
       animation-duration: ${dur}s;
-      animation-delay: ${-i * 0.8}s;
+      animation-delay: ${-i * 0.7}s;
     `;
     canvas.appendChild(ring);
   }
 
-  // ── Parallax on scroll ────────────────────────────────────────────────────
-  // Bubbles drift at slightly different rates based on their size (bigger =
-  // closer = faster) giving a depth-of-field illusion.
-  let ticking = false;
+  // ── Directional parallax on scroll ───────────────────────────────────────
+  // Scrolling DOWN pushes bubbles up quickly (feels like rising through water).
+  // Scrolling UP pulls them back down at half the speed (lazy drift back).
+  let lastScrollY  = window.scrollY;
+  let bubbleOffset = 0;   // accumulated pixel offset applied to all bubbles
+  let ticking      = false;
 
   window.addEventListener('scroll', () => {
     if (ticking) return;
     ticking = true;
     requestAnimationFrame(() => {
       const scrollY = window.scrollY;
-      bubbles.forEach(({ el, size }) => {
-        // Larger bubbles move faster (parallax factor 0.05–0.18)
-        const factor = 0.05 + (size / 44) * 0.13;
-        el.style.transform = `translateY(${-scrollY * factor}px)`;
+      const delta   = scrollY - lastScrollY;
+
+      // Scroll DOWN → fast upward push; scroll UP → slow drift back
+      const speed = delta > 0 ? 1.4 : 0.45;
+      bubbleOffset += delta * speed;
+      lastScrollY   = scrollY;
+
+      bubbles.forEach(({ el, factor }) => {
+        el.style.transform = `translateY(${-bubbleOffset * factor}px)`;
       });
+
       ticking = false;
     });
   });
